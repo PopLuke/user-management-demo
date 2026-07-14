@@ -1,0 +1,44 @@
+# RocketMQ 本地依赖（NameServer + Broker）
+#
+# 启动：docker compose up -d
+# 停止：docker compose down
+#
+# 说明：brokerIP1 使用 127.0.0.1，便于宿主机上的应用通过端口映射访问 Broker。
+
+services:
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.1.4
+    container_name: rocketmq-namesrv
+    ports:
+      - "9876:9876"
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m"
+    command: sh mqnamesrv
+    networks:
+      - rocketmq-net
+
+  rocketmq-broker:
+    image: apache/rocketmq:5.1.4
+    container_name: rocketmq-broker
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+      - "10912:10912"
+    environment:
+      JAVA_OPT_EXT: "-Xms256m -Xmx256m"
+      NAMESRV_ADDR: "rocketmq-namesrv:9876"
+    depends_on:
+      - rocketmq-namesrv
+    command:
+      - sh
+      - -c
+      - |
+        echo 'brokerIP1=127.0.0.1' >> ../conf/broker.conf
+        echo 'autoCreateTopicEnable=true' >> ../conf/broker.conf
+        sh mqbroker -n rocketmq-namesrv:9876 -c ../conf/broker.conf
+    networks:
+      - rocketmq-net
+
+networks:
+  rocketmq-net:
+    driver: bridge

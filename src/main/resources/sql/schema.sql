@@ -1,0 +1,18 @@
+-- 初始化数据库与用户表
+-- mysql -uroot -p < src/main/resources/sql/schema.sql
+
+CREATE DATABASE IF NOT EXISTS user_management
+    DEFAULT CHARACTER SET utf8mb4
+    DEFAULT COLLATE utf8mb4_unicode_ci;
+
+USE user_management;
+
+CREATE TABLE IF NOT EXISTS `user` (
+    `id`          BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+    `username`    VARCHAR(50)  NOT NULL COMMENT '用户名',
+    `password`    VARCHAR(100) NOT NULL COMMENT '密码',
+    `nickname`    VARCHAR(50)  DEFAULT NULL COMMENT '昵称',
+    `create_time` DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uk_username` (`username`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
